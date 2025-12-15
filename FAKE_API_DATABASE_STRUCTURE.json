@@ -1,0 +1,702 @@
+{
+    "summary": "Complete data structure of all fake API databases used in vue-mcc application",
+    "databases": {
+        "auth": {
+            "filePath": "resources/js/plugins/fake-api/handlers/auth/db.js",
+            "structure": {
+                "userTokens": {
+                    "type": "Array<string>",
+                    "description": "JWT tokens for users (HS256 algorithm)",
+                    "count": 10,
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MX0.fhc3wykrAnRpcKApKhXiahxaOe8PSHatad31NuIZ0Zg"
+                },
+                "users": {
+                    "type": "Array<User>",
+                    "count": 2,
+                    "schema": {
+                        "id": "number",
+                        "fullName": "string",
+                        "username": "string",
+                        "password": "string",
+                        "avatar": "string (image path)",
+                        "email": "string",
+                        "role": "string (admin | client)",
+                        "abilityRules": "Array<{action: string, subject: string}>"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "fullName": "John Doe",
+                        "username": "johndoe",
+                        "password": "admin",
+                        "email": "admin@demo.com",
+                        "role": "admin",
+                        "abilityRules": [
+                            {
+                                "action": "manage",
+                                "subject": "all"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        "users": {
+            "filePath": "resources/js/plugins/fake-api/handlers/apps/users/db.js",
+            "structure": {
+                "users": {
+                    "type": "Array<UserList>",
+                    "count": "21+ records",
+                    "schema": {
+                        "id": "number",
+                        "fullName": "string",
+                        "company": "string",
+                        "role": "string (editor | author | maintainer | subscriber | admin)",
+                        "username": "string",
+                        "country": "string",
+                        "contact": "string (phone)",
+                        "email": "string",
+                        "currentPlan": "string (enterprise | team | company | basic)",
+                        "status": "string (active | inactive | pending)",
+                        "avatar": "string (image path or empty)",
+                        "billing": "string (Auto debit | Manual-Credit Card | Manual-Cash | Manual-PayPal)"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "fullName": "Galasasen Slixby",
+                        "company": "Yotz PVT LTD",
+                        "role": "editor",
+                        "username": "gslixby0",
+                        "country": "El Salvador",
+                        "contact": "(479) 232-9151",
+                        "email": "gslixby0@abc.net.au",
+                        "currentPlan": "enterprise",
+                        "status": "inactive",
+                        "billing": "Manual-Credit Card"
+                    }
+                }
+            }
+        },
+        "calendar": {
+            "filePath": "resources/js/plugins/fake-api/handlers/apps/calendar/db.js",
+            "structure": {
+                "events": {
+                    "type": "Array<CalendarEvent>",
+                    "count": 10,
+                    "schema": {
+                        "id": "number",
+                        "url": "string (empty)",
+                        "title": "string",
+                        "start": "Date",
+                        "end": "Date",
+                        "allDay": "boolean",
+                        "extendedProps": {
+                            "calendar": "string (Business | Holiday | Personal | Family | ETC)"
+                        }
+                    },
+                    "sample": {
+                        "id": 1,
+                        "url": "",
+                        "title": "Design Review",
+                        "start": "Date (today)",
+                        "end": "Date (next day)",
+                        "allDay": false,
+                        "extendedProps": {
+                            "calendar": "Business"
+                        }
+                    }
+                }
+            }
+        },
+        "invoice": {
+            "filePath": "resources/js/plugins/fake-api/handlers/apps/invoice/db.js",
+            "structure": {
+                "database": {
+                    "type": "Array<Invoice>",
+                    "count": "13+ records (914 lines total)",
+                    "schema": {
+                        "id": "number",
+                        "issuedDate": "string (YYYY-MM-DD)",
+                        "client": {
+                            "address": "string",
+                            "company": "string",
+                            "companyEmail": "string",
+                            "country": "string",
+                            "contact": "string (phone)",
+                            "name": "string"
+                        },
+                        "service": "string (Software Development | UI/UX Design & Development | Unlimited Extended License | Template Customization)",
+                        "total": "number",
+                        "avatar": "string (image path or empty)",
+                        "invoiceStatus": "string (Paid | Downloaded | Sent | Draft | Partial Payment)",
+                        "balance": "number",
+                        "dueDate": "string (YYYY-MM-DD)"
+                    },
+                    "sample": {
+                        "id": 4987,
+                        "issuedDate": "2025-12-13",
+                        "client": {
+                            "address": "7777 Mendez Plains",
+                            "company": "Hall-Robbins PLC",
+                            "companyEmail": "don85@johnson.com",
+                            "country": "USA",
+                            "contact": "(616) 865-4180",
+                            "name": "Jordan Stevenson"
+                        },
+                        "service": "Software Development",
+                        "total": 3428,
+                        "invoiceStatus": "Paid",
+                        "balance": 724,
+                        "dueDate": "2025-12-23"
+                    }
+                }
+            }
+        },
+        "chat": {
+            "filePath": "resources/js/plugins/fake-api/handlers/apps/chat/db.js",
+            "structure": {
+                "profileUser": {
+                    "type": "ChatUser",
+                    "schema": {
+                        "id": "number",
+                        "avatar": "string (image path)",
+                        "fullName": "string",
+                        "role": "string",
+                        "about": "string",
+                        "status": "string (online | offline | busy | away)",
+                        "settings": {
+                            "isTwoStepAuthVerificationEnabled": "boolean",
+                            "isNotificationsOn": "boolean"
+                        }
+                    },
+                    "sample": {
+                        "id": 11,
+                        "avatar": "avatar1",
+                        "fullName": "John Doe",
+                        "role": "admin",
+                        "about": "Dessert chocolate cake lemon drops jujubes...",
+                        "status": "online",
+                        "settings": {
+                            "isTwoStepAuthVerificationEnabled": true,
+                            "isNotificationsOn": false
+                        }
+                    }
+                },
+                "contacts": {
+                    "type": "Array<Contact>",
+                    "count": 10,
+                    "schema": {
+                        "id": "number",
+                        "fullName": "string",
+                        "role": "string (job title)",
+                        "about": "string",
+                        "avatar": "string (image path or empty)",
+                        "status": "string (offline | busy | away | online)"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "fullName": "Gavin Griffith",
+                        "role": "Frontend Developer",
+                        "about": "Cake pie jelly jelly beans...",
+                        "avatar": "avatar5",
+                        "status": "offline"
+                    }
+                },
+                "chats": {
+                    "type": "Array<Chat>",
+                    "count": 2,
+                    "schema": {
+                        "id": "number",
+                        "userId": "number",
+                        "unseenMsgs": "number",
+                        "messages": "Array<Message>"
+                    },
+                    "messageSchema": {
+                        "message": "string",
+                        "time": "string (GMT timestamp)",
+                        "senderId": "number",
+                        "feedback": {
+                            "isSent": "boolean",
+                            "isDelivered": "boolean",
+                            "isSeen": "boolean"
+                        }
+                    },
+                    "sample": {
+                        "id": 1,
+                        "userId": 2,
+                        "unseenMsgs": 0,
+                        "messages": [
+                            {
+                                "message": "Hi",
+                                "time": "Mon Dec 10 2018 07:45:00 GMT+0000 (GMT)",
+                                "senderId": 11,
+                                "feedback": {
+                                    "isSent": true,
+                                    "isDelivered": true,
+                                    "isSeen": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        "kanban": {
+            "filePath": "resources/js/plugins/fake-api/handlers/apps/kanban/db.js",
+            "structure": {
+                "database": {
+                    "boards": {
+                        "type": "Array<Board>",
+                        "count": 3,
+                        "schema": {
+                            "id": "number",
+                            "title": "string (In Progress | In Review | Done)",
+                            "itemsIds": "Array<number>"
+                        },
+                        "sample": {
+                            "id": 1,
+                            "title": "In Progress",
+                            "itemsIds": [
+                                1,
+                                2
+                            ]
+                        }
+                    },
+                    "items": {
+                        "type": "Array<KanbanItem>",
+                        "count": 6,
+                        "schema": {
+                            "id": "number",
+                            "title": "string",
+                            "dueDate": "string (empty if not set)",
+                            "labels": "Array<string>",
+                            "members": "Array<{img: string, name: string}>",
+                            "comments": "string",
+                            "attachments": "number",
+                            "commentsCount": "number",
+                            "image": "string (image path or empty)"
+                        },
+                        "sample": {
+                            "id": 1,
+                            "title": "Research FAQ page UX",
+                            "dueDate": "",
+                            "labels": [
+                                "UX"
+                            ],
+                            "members": [
+                                {
+                                    "img": "avatar1",
+                                    "name": "John Doe"
+                                },
+                                {
+                                    "img": "avatar2",
+                                    "name": "Jane Smith"
+                                },
+                                {
+                                    "img": "avatar3",
+                                    "name": "Robert Johnson"
+                                }
+                            ],
+                            "comments": "FAQ page design is ready and needs to be implemented.",
+                            "attachments": 2,
+                            "commentsCount": 1,
+                            "image": ""
+                        }
+                    }
+                }
+            }
+        },
+        "ecommerce": {
+            "filePath": "resources/js/plugins/fake-api/handlers/apps/ecommerce/db.js",
+            "structure": {
+                "products": {
+                    "type": "Array<Product>",
+                    "count": 50,
+                    "schema": {
+                        "id": "number",
+                        "productName": "string",
+                        "category": "string (Electronics | Accessories | Shoes | Office | Home Decor | Games)",
+                        "stock": "boolean",
+                        "sku": "number",
+                        "price": "string (e.g. '$999')",
+                        "qty": "number",
+                        "status": "string (Inactive | Published | Scheduled)",
+                        "image": "string (image path)",
+                        "productBrand": "string"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "productName": "iPhone 14 Pro",
+                        "category": "Electronics",
+                        "stock": true,
+                        "sku": 19472,
+                        "price": "$999",
+                        "qty": 665,
+                        "status": "Inactive",
+                        "productBrand": "Super Retina XDR display footnote Pro Motion technology"
+                    }
+                },
+                "reviews": {
+                    "type": "Array<Review>",
+                    "count": 100,
+                    "schema": {
+                        "id": "number",
+                        "product": "string",
+                        "companyName": "string",
+                        "productImage": "string (image path)",
+                        "reviewer": "string",
+                        "email": "string",
+                        "avatar": "string (image path)",
+                        "date": "string (M/D/YYYY)",
+                        "status": "string (Published | Pending)",
+                        "review": "number (1-5 rating)",
+                        "head": "string (review title)",
+                        "para": "string (review text)"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "product": "iPhone 14 Pro",
+                        "companyName": "Super Retina XDR display...",
+                        "reviewer": "Zane Scraggs",
+                        "email": "zscraggs0@flavors.me",
+                        "date": "5/28/2020",
+                        "status": "Published",
+                        "review": 2,
+                        "head": "lorem ipsum dolor",
+                        "para": "Nulla ut erat id mauris vulputate elementum..."
+                    }
+                },
+                "referrals": {
+                    "type": "Array<Referral>",
+                    "count": 45,
+                    "schema": {
+                        "id": "number",
+                        "user": "string",
+                        "email": "string",
+                        "avatar": "string (image path or empty)",
+                        "referredId": "number",
+                        "status": "string (Unpaid | Paid | Rejected)",
+                        "value": "string (e.g. '$6655.92')",
+                        "earning": "string (e.g. '$380.17')"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "user": "Koressa Leyfield",
+                        "email": "kleyfield0@columbia.edu",
+                        "referredId": 3398,
+                        "status": "Unpaid",
+                        "value": "$6655.92",
+                        "earning": "$380.17"
+                    }
+                },
+                "orderData": {
+                    "type": "Array<Order>",
+                    "count": 100,
+                    "schema": {
+                        "id": "number",
+                        "order": "number (order number)",
+                        "customer": "string",
+                        "email": "string",
+                        "avatar": "string (image path or empty)",
+                        "payment": "number (payment installments)",
+                        "status": "string (Delivered | Ready to Pickup | Out for Delivery | Dispatched)",
+                        "spent": "number",
+                        "method": "string (paypalLogo | mastercard)",
+                        "date": "string (M/D/YYYY)",
+                        "time": "string (H:MM AM/PM)",
+                        "methodNumber": "number (card last 4 digits)"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "order": 5434,
+                        "customer": "Gabrielle Feyer",
+                        "email": "gfeyer0@nyu.edu",
+                        "payment": 1,
+                        "status": "Delivered",
+                        "spent": 73.98,
+                        "method": "paypalLogo",
+                        "date": "5/16/2022",
+                        "time": "2:11 AM",
+                        "methodNumber": 6522
+                    }
+                },
+                "customerData": {
+                    "type": "Array<Customer>",
+                    "count": 100,
+                    "schema": {
+                        "id": "number",
+                        "customer": "string",
+                        "customerId": "number",
+                        "email": "string",
+                        "country": "string",
+                        "countryFlag": "string (image path)",
+                        "countryCode": "string (2-letter code)",
+                        "order": "number (total orders)",
+                        "totalSpent": "number",
+                        "avatar": "string (image path or empty)"
+                    },
+                    "sample": {
+                        "id": 1,
+                        "customer": "Stanfield Baser",
+                        "customerId": 879861,
+                        "email": "sbaser0@boston.com",
+                        "country": "Australia",
+                        "countryCode": "lk",
+                        "order": 157,
+                        "totalSpent": 2074.22
+                    }
+                }
+            }
+        }
+    },
+    "relationships": {
+        "auth_users": {
+            "description": "Users in auth database are login credentials",
+            "fields": [
+                "id",
+                "username",
+                "password",
+                "email",
+                "role"
+            ]
+        },
+        "users_list": {
+            "description": "Users app contains extended user profile information",
+            "relatesTo": "auth.users via fullName/username",
+            "fields": [
+                "id",
+                "fullName",
+                "company",
+                "country",
+                "email",
+                "status",
+                "currentPlan"
+            ]
+        },
+        "ecommerce_products": {
+            "description": "Products displayed in ecommerce",
+            "fields": [
+                "id",
+                "productName",
+                "category",
+                "price",
+                "stock",
+                "status"
+            ]
+        },
+        "ecommerce_reviews": {
+            "description": "Product reviews linked via product field",
+            "relatesTo": "ecommerce.products via product name",
+            "fields": [
+                "id",
+                "product",
+                "reviewer",
+                "review (rating)",
+                "status"
+            ]
+        },
+        "ecommerce_orders": {
+            "description": "Customer orders",
+            "relatesTo": "ecommerce.customers via customer name/email",
+            "fields": [
+                "id",
+                "order (number)",
+                "customer",
+                "status",
+                "spent"
+            ]
+        },
+        "ecommerce_customers": {
+            "description": "Customer profiles",
+            "relatesTo": "ecommerce.orders via customerId",
+            "fields": [
+                "id",
+                "customer",
+                "customerId",
+                "email",
+                "country",
+                "order (count)",
+                "totalSpent"
+            ]
+        },
+        "chat_contacts": {
+            "description": "Contacts in chat application",
+            "fields": [
+                "id",
+                "fullName",
+                "role",
+                "status",
+                "avatar"
+            ]
+        },
+        "chat_chats": {
+            "description": "Chat conversations",
+            "relatesTo": "chat.contacts via userId",
+            "fields": [
+                "id",
+                "userId",
+                "messages[]",
+                "unseenMsgs"
+            ]
+        },
+        "invoice_clients": {
+            "description": "Invoice client information",
+            "fields": [
+                "name",
+                "company",
+                "email",
+                "country",
+                "contact"
+            ]
+        },
+        "calendar_events": {
+            "description": "Calendar events with categories",
+            "categories": [
+                "Business",
+                "Holiday",
+                "Personal",
+                "Family",
+                "ETC"
+            ],
+            "fields": [
+                "id",
+                "title",
+                "start",
+                "end",
+                "allDay",
+                "calendar"
+            ]
+        },
+        "kanban_boards": {
+            "description": "Kanban board organization",
+            "relatesTo": "kanban.items via itemsIds",
+            "boards": [
+                "In Progress",
+                "In Review",
+                "Done"
+            ]
+        }
+    },
+    "dataTypes": {
+        "status_types": {
+            "product_status": [
+                "Inactive",
+                "Published",
+                "Scheduled"
+            ],
+            "user_status": [
+                "active",
+                "inactive",
+                "pending"
+            ],
+            "user_roles": [
+                "admin",
+                "client",
+                "editor",
+                "author",
+                "maintainer",
+                "subscriber"
+            ],
+            "invoice_status": [
+                "Paid",
+                "Downloaded",
+                "Sent",
+                "Draft",
+                "Partial Payment"
+            ],
+            "order_status": [
+                "Delivered",
+                "Ready to Pickup",
+                "Out for Delivery",
+                "Dispatched"
+            ],
+            "referral_status": [
+                "Unpaid",
+                "Paid",
+                "Rejected"
+            ],
+            "chat_status": [
+                "online",
+                "offline",
+                "busy",
+                "away"
+            ],
+            "review_status": [
+                "Published",
+                "Pending"
+            ],
+            "calendar_types": [
+                "Business",
+                "Holiday",
+                "Personal",
+                "Family",
+                "ETC"
+            ]
+        },
+        "plan_types": [
+            "enterprise",
+            "team",
+            "company",
+            "basic"
+        ],
+        "payment_methods": [
+            "paypalLogo",
+            "mastercard"
+        ],
+        "billing_methods": [
+            "Auto debit",
+            "Manual-Credit Card",
+            "Manual-Cash",
+            "Manual-PayPal"
+        ],
+        "categories": {
+            "products": [
+                "Electronics",
+                "Accessories",
+                "Shoes",
+                "Office",
+                "Home Decor",
+                "Games"
+            ],
+            "services": [
+                "Software Development",
+                "UI/UX Design & Development",
+                "Unlimited Extended License",
+                "Template Customization"
+            ]
+        }
+    },
+    "totals": {
+        "auth": {
+            "tokens": 10,
+            "users": 2
+        },
+        "users": {
+            "users": "21+",
+            "total_lines": 712
+        },
+        "calendar": {
+            "events": 10
+        },
+        "invoice": {
+            "invoices": "13+",
+            "total_lines": 914
+        },
+        "chat": {
+            "profile_users": 1,
+            "contacts": 10,
+            "chats": 2
+        },
+        "kanban": {
+            "boards": 3,
+            "items": 6
+        },
+        "ecommerce": {
+            "products": 50,
+            "reviews": 100,
+            "referrals": 45,
+            "orders": 100,
+            "customers": 100,
+            "total_lines": 5106
+        }
+    }
+}
