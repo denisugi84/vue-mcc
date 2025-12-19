@@ -14,9 +14,25 @@ export const can = (action, subject) => {
   const vm = getCurrentInstance()
   if (!vm)
     return false
+
   const localCan = vm.proxy && '$can' in vm.proxy
-    
-  return localCan ? vm.proxy?.$can(action, subject) : true
+  if (!localCan)
+    return true
+
+  // If ability is not configured (no rules), allow everything by default
+  try {
+    const ability = useAbility()
+    if (!ability || !ability.rules || !ability.rules.length)
+      return true
+  } catch (e) {
+    // If useAbility fails for any reason, fall back to component-level check
+    return vm.proxy?.$can(action, subject)
+  }
+
+  const result = vm.proxy?.$can(action, subject)
+  if (!result) console.debug('[CAN] denied', { action, subject, rulesCount: useAbility()?.rules?.length })
+  
+  return result
 }
 
 /**

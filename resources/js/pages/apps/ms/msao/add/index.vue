@@ -1,7 +1,7 @@
 <script setup>
 import { useDropZone, useFileDialog } from '@vueuse/core'
 import * as pdfjsLib from 'pdfjs-dist'
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import * as pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { createWorker } from 'tesseract.js'
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -11,15 +11,17 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
 
 const router = useRouter()
 
+definePage({ meta: { action: 'create', subject: 'MSAO' } })
+
 // Form data
 const formData = ref({
-  msao_number: '',
-  aircraft_id: null,
-  category_id: null,
-  status_id: 1, // Default to Open
-  create_date: null,
-  close_date: null,
-  created_by: '',
+  msaoNumber: '',
+  aircraftId: null,
+  categoryId: null,
+  statusId: 1, // Default to Open
+  createDate: null,
+  closeDate: null,
+  createdBy: '',
   description: '',
   remarks: '',
 })
@@ -190,7 +192,7 @@ const processUploadedMsao = async () => {
     // Extract MSAO number - find 9 digits after "order :"
     const orderMatch = allText.match(/order\s*:\s*(\d{9})/i)
     if (orderMatch) {
-      formData.value.msao_number = orderMatch[1]
+      formData.value.msaoNumber = orderMatch[1]
       console.log('Extracted MSAO number:', orderMatch[1])
     } else {
       // MSAO number not found - invalid PDF
@@ -219,7 +221,7 @@ const processUploadedMsao = async () => {
       )
       
       if (matchingAircraft) {
-        formData.value.aircraft_id = matchingAircraft.value
+        formData.value.aircraftId = matchingAircraft.value
         console.log('Matched aircraft ID:', matchingAircraft.value, 'Title:', matchingAircraft.title)
       } else {
         console.log('No matching aircraft found for registration:', registration)
@@ -228,27 +230,27 @@ const processUploadedMsao = async () => {
     
     // Extract category - search for HIL, REP (Repetitive), or CNR
     if (/\bHIL\b/i.test(allText)) {
-      formData.value.category_id = 1 // HIL - Hold Item List
+      formData.value.categoryId = 1 // HIL - Hold Item List
       console.log('Matched category: HIL')
     } else if (/\bRepetitive\b/i.test(allText) || /\bREP\b/i.test(allText)) {
-      formData.value.category_id = 2 // REP - Repetitive
+      formData.value.categoryId = 2 // REP - Repetitive
       console.log('Matched category: Repetitive/REP')
     } else if (/\bCNR\b/i.test(allText)) {
-      formData.value.category_id = 3 // CNR - Customer Notification Report
+      formData.value.categoryId = 3 // CNR - Customer Notification Report
       console.log('Matched category: CNR')
     } else if (/\bENG\b/i.test(allText)) {
-      formData.value.category_id = 4 // ENG - Engineering Request
+      formData.value.categoryId = 4 // ENG - Engineering Request
       console.log('Matched category: ENG')
     } else if (/\bPIR\b/i.test(allText)) {
-      formData.value.category_id = 5 // PIR - Pilot Report
+      formData.value.categoryId = 5 // PIR - Pilot Report
       console.log('Matched category: PIR')
     } else if (/\bMAR\b/i.test(allText)) {
-      formData.value.category_id = 6 // MAR - Maintenance Report
+      formData.value.categoryId = 6 // MAR - Maintenance Report
       console.log('Matched category: MAR')
     }
     
     // Extract created by - find text between "raised by:" and "defect raise"
-    const createdByMatch = allText.match(/raised\s+by\s*:\s*([^\n]+?)(?=\s*defect\s+raise)/i)
+    const createdByMatch = allText.match(/raised\s+by\s*:\s*([A-Z]+(?:\s+[A-Z]+)*?)(?=\s*defect\s+raise)/i)
     if (createdByMatch) {
       let createdBy = createdByMatch[1].trim()
 
@@ -258,8 +260,9 @@ const processUploadedMsao = async () => {
       
       // Try to match with users dropdown
       const matchedUser = users.value.find(user => {
+        if (!user.fullName || !user.username) return false
         const extractedNameLower = createdBy.toLowerCase()
-        const fullNameLower = user.full_name.toLowerCase()
+        const fullNameLower = user.fullName.toLowerCase()
         const usernameLower = user.username.toLowerCase()
         
         // Match if extracted name contains full name or vice versa
@@ -269,16 +272,16 @@ const processUploadedMsao = async () => {
       })
       
       if (matchedUser) {
-        formData.value.created_by = matchedUser.value
+        formData.value.createdBy = matchedUser.value
         console.log('Matched user:', matchedUser.title)
       } else {
-        formData.value.created_by = createdBy
+        formData.value.createdBy = createdBy
         console.log('No match found, using extracted text:', createdBy)
       }
     }
     
     // Extract create date - find date after "defect raise date:"
-    const dateMatch = allText.match(/defect\s+raise\s+date[:\-\s]*(\d{1,2}[-/.\s]\d{1,2}[-/.\s]\d{2,4})/i)
+    const dateMatch = allText.match(/defect\s+raise\s+date\D*(\d{1,2}[-/.\s]\d{1,2}[-/.\s]\d{2,4})/i)
     if (dateMatch) {
       const dateStr = dateMatch[1]
 
@@ -299,7 +302,7 @@ const processUploadedMsao = async () => {
         // Format as YYYY-MM-DD
         const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
 
-        formData.value.create_date = formattedDate
+        formData.value.createDate = formattedDate
         console.log('Extracted create date:', formattedDate)
       }
     } else {
@@ -307,7 +310,7 @@ const processUploadedMsao = async () => {
     }
     
     // Extract description - find all text between "DESCRIPTION" and "FORM GMF"
-    const descriptionRegex = /DESCRIPTION[:\-\s]*([\s\S]*?)FORM\s+GMF/gi
+    const descriptionRegex = /DESCRIPTION([\s\S]*?)FORM\s+GMF/gi
     const descriptionMatches = []
     let match
     
@@ -447,9 +450,9 @@ const fetchUsers = async () => {
     const response = await $api('apps/users?itemsPerPage=1000')
 
     users.value = response.users.map(user => ({
-      title: `${user.full_name} / ${user.username}`,
+      title: `${user.full_name || ''} / ${user.username}`,
       value: user.username,
-      full_name: user.full_name,
+      fullName: user.full_name || '',
       username: user.username,
     }))
   } catch (error) {
@@ -465,12 +468,12 @@ const submitForm = async (addNew = false) => {
   try {
     // Validate required fields
     const requiredFields = {
-      msao_number: 'MSAO Number',
-      aircraft_id: 'Aircraft',
-      category_id: 'Category',
-      status_id: 'Status',
-      create_date: 'Create Date',
-      created_by: 'Created By',
+      msaoNumber: 'MSAO Number',
+      aircraftId: 'Aircraft',
+      categoryId: 'Category',
+      statusId: 'Status',
+      createDate: 'Create Date',
+      createdBy: 'Created By',
       description: 'Description',
     }
 
@@ -486,10 +489,10 @@ const submitForm = async (addNew = false) => {
     }
 
     // Validate MSAO number format (8 followed by 8 digits = 9 digits total starting with 8)
-    if (formData.value.msao_number) {
+    if (formData.value.msaoNumber) {
       const msaoRegex = /^8\d{8}$/
-      if (!msaoRegex.test(formData.value.msao_number)) {
-        errors.value.msao_number = ['MSAO number must be 9 digits starting with 8 (format: 8XXXXXXXX).']
+      if (!msaoRegex.test(formData.value.msaoNumber)) {
+        errors.value.msaoNumber = ['MSAO number must be 9 digits starting with 8 (format: 8XXXXXXXX).']
         errorMessages.push('MSAO number format invalid')
         hasErrors = true
       }
@@ -518,18 +521,18 @@ const submitForm = async (addNew = false) => {
     formData.value._hasBeenValidated = true
 
     // Check if MSAO number already exists
-    if (formData.value.msao_number) {
-      console.log('Checking MSAO number existence:', formData.value.msao_number)
+    if (formData.value.msaoNumber) {
+      console.log('Checking MSAO number existence:', formData.value.msaoNumber)
       
       try {
-        const checkResponse = await $api(`apps/ms/msao?q=${formData.value.msao_number}&itemsPerPage=1`)
+        const checkResponse = await $api(`apps/ms/msao?q=${formData.value.msaoNumber}&itemsPerPage=1`)
         
         if (checkResponse.msaos && checkResponse.msaos.length > 0) {
           // Check if the found MSAO has the exact same number
-          const existingMsao = checkResponse.msaos.find(m => m.msao_number === formData.value.msao_number)
+          const existingMsao = checkResponse.msaos.find(m => m.msao_number === formData.value.msaoNumber)
           
           if (existingMsao) {
-            errors.value.msao_number = ['The MSAO number has already been taken.']
+            errors.value.msaoNumber = ['The MSAO number has already been taken.']
             snackbar.value = {
               show: true,
               message: 'MSAO number already exists. Please use a different number.',
@@ -550,11 +553,20 @@ const submitForm = async (addNew = false) => {
     
     const formDataToSend = new FormData()
     
-    // Append all form fields
+    // Convert camelCase to snake_case for API
+    const convertedData = {}
+
     Object.keys(formData.value).forEach(key => {
-      if (formData.value[key] !== null && formData.value[key] !== '') {
-        formDataToSend.append(key, formData.value[key])
-        console.log(`Form field ${key}:`, formData.value[key])
+      const snakeKey = key.replace(/([A-Z])/g, '_$1').toLowerCase()
+
+      convertedData[snakeKey] = formData.value[key]
+    })
+    
+    // Append all form fields
+    Object.keys(convertedData).forEach(key => {
+      if (convertedData[key] !== null && convertedData[key] !== '') {
+        formDataToSend.append(key, convertedData[key])
+        console.log(`Form field ${key}:`, convertedData[key])
       }
     })
 
@@ -580,13 +592,13 @@ const submitForm = async (addNew = false) => {
     if (addNew) {
       // Reset form for new entry
       formData.value = {
-        msao_number: '',
-        aircraft_id: null,
-        category_id: null,
-        status_id: 1,
-        create_date: null,
-        close_date: null,
-        created_by: '',
+        msaoNumber: '',
+        aircraftId: null,
+        categoryId: null,
+        statusId: 1,
+        createDate: null,
+        closeDate: null,
+        createdBy: '',
         description: '',
         remarks: '',
       }
@@ -672,39 +684,39 @@ const validateField = fieldName => {
 
   // Validate based on field
   switch (fieldName) {
-  case 'msao_number':
-    if (!formData.value.msao_number || formData.value.msao_number === '') {
-      errors.value.msao_number = ['MSAO Number is required.']
+  case 'msaoNumber':
+    if (!formData.value.msaoNumber || formData.value.msaoNumber === '') {
+      errors.value.msaoNumber = ['MSAO Number is required.']
     } else {
       const msaoRegex = /^8\d{8}$/
-      if (!msaoRegex.test(formData.value.msao_number)) {
-        errors.value.msao_number = ['MSAO number must be 9 digits starting with 8 (format: 8XXXXXXXX).']
+      if (!msaoRegex.test(formData.value.msaoNumber)) {
+        errors.value.msaoNumber = ['MSAO number must be 9 digits starting with 8 (format: 8XXXXXXXX).']
       }
     }
     break
-  case 'aircraft_id':
-    if (!formData.value.aircraft_id) {
-      errors.value.aircraft_id = ['Aircraft is required.']
+  case 'aircraftId':
+    if (!formData.value.aircraftId) {
+      errors.value.aircraftId = ['Aircraft is required.']
     }
     break
-  case 'category_id':
-    if (!formData.value.category_id) {
-      errors.value.category_id = ['Category is required.']
+  case 'categoryId':
+    if (!formData.value.categoryId) {
+      errors.value.categoryId = ['Category is required.']
     }
     break
-  case 'status_id':
-    if (!formData.value.status_id) {
-      errors.value.status_id = ['Status is required.']
+  case 'statusId':
+    if (!formData.value.statusId) {
+      errors.value.statusId = ['Status is required.']
     }
     break
-  case 'create_date':
-    if (!formData.value.create_date) {
-      errors.value.create_date = ['Create Date is required.']
+  case 'createDate':
+    if (!formData.value.createDate) {
+      errors.value.createDate = ['Create Date is required.']
     }
     break
-  case 'created_by':
-    if (!formData.value.created_by || formData.value.created_by === '') {
-      errors.value.created_by = ['Created By is required.']
+  case 'createdBy':
+    if (!formData.value.createdBy || formData.value.createdBy === '') {
+      errors.value.createdBy = ['Created By is required.']
     }
     break
   case 'description':
@@ -721,12 +733,12 @@ const validateField = fieldName => {
 }
 
 // Watch form fields for changes and revalidate
-watch(() => formData.value.msao_number, () => validateField('msao_number'))
-watch(() => formData.value.aircraft_id, () => validateField('aircraft_id'))
-watch(() => formData.value.category_id, () => validateField('category_id'))
-watch(() => formData.value.status_id, () => validateField('status_id'))
-watch(() => formData.value.create_date, () => validateField('create_date'))
-watch(() => formData.value.created_by, () => validateField('created_by'))
+watch(() => formData.value.msaoNumber, () => validateField('msaoNumber'))
+watch(() => formData.value.aircraftId, () => validateField('aircraftId'))
+watch(() => formData.value.categoryId, () => validateField('categoryId'))
+watch(() => formData.value.statusId, () => validateField('statusId'))
+watch(() => formData.value.createDate, () => validateField('createDate'))
+watch(() => formData.value.createdBy, () => validateField('createdBy'))
 watch(() => formData.value.description, () => validateField('description'))
 watch(() => pdfFile.value, () => validateField('pdf'))
 
@@ -830,10 +842,10 @@ onMounted(() => {
               <!-- MSAO Number -->
               <VCol cols="12">
                 <AppTextField
-                  v-model="formData.msao_number"
+                  v-model="formData.msaoNumber"
                   label="MSAO Number"
                   placeholder="8xxxxxxxx"
-                  :error-messages="errors.msao_number"
+                  :error-messages="errors.msaoNumber"
                   required
                   density="compact"
                 >
@@ -856,11 +868,11 @@ onMounted(() => {
               <!-- Aircraft -->
               <VCol cols="12">
                 <AppAutocomplete
-                  v-model="formData.aircraft_id"
+                  v-model="formData.aircraftId"
                   label="Aircraft"
                   placeholder="Type to search aircraft"
                   :items="aircrafts"
-                  :error-messages="errors.aircraft_id"
+                  :error-messages="errors.aircraftId"
                   required
                   density="compact"
                 >
@@ -883,11 +895,11 @@ onMounted(() => {
               <!-- Category -->
               <VCol cols="12">
                 <AppSelect
-                  v-model="formData.category_id"
+                  v-model="formData.categoryId"
                   label="Category"
                   placeholder="Select Category"
                   :items="categories"
-                  :error-messages="errors.category_id"
+                  :error-messages="errors.categoryId"
                   required
                   density="compact"
                 >
@@ -910,10 +922,10 @@ onMounted(() => {
               <!-- Create Date -->
               <VCol cols="12">
                 <AppDateTimePicker
-                  v-model="formData.create_date"
+                  v-model="formData.createDate"
                   label="Create Date"
                   placeholder="Select Create Date"
-                  :error-messages="errors.create_date"
+                  :error-messages="errors.createDate"
                   density="compact"
                 >
                   <template #append-inner>
@@ -935,13 +947,13 @@ onMounted(() => {
               <!-- Created By -->
               <VCol cols="12">
                 <AppAutocomplete
-                  v-model="formData.created_by"
+                  v-model="formData.createdBy"
                   label="Created By"
                   placeholder="Select user"
                   :items="users"
                   item-title="title"
                   item-value="value"
-                  :error-messages="errors.created_by"
+                  :error-messages="errors.createdBy"
                   density="compact"
                 >
                   <template #append-inner>

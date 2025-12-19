@@ -5,6 +5,10 @@
   <link rel="icon" href="{{ asset('favicon.ico') }}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MCC-Portal - Maintenance Control Center Web Application</title>
+
+  <!-- App base used by the client router (set to the path you want the app to be served on) -->
+  <meta name="app-base" content="/" />
+
   <link rel="stylesheet" type="text/css" href="{{ asset('loader.css') }}" />
   @vite(['resources/js/main.js'])
 </head>

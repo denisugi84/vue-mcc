@@ -16,7 +16,7 @@ export const redirects = [
       if (userRole === 'client')
         return { name: 'access-control' }
       
-      return { name: 'login', query: to.query }
+      return { path: '/apps/ms/msao/list', query: to.query }
     },
   },
   {

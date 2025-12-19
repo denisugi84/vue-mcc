@@ -38,6 +38,9 @@ const {
 
 // PDF viewer
 const pdfUrl = ref('')
+
+definePage({ meta: { action: 'read', subject: 'MSAO Planning' } })
+
 const pdfTitle = ref('')
 const pdfDrawer = ref(false)
 

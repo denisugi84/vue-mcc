@@ -44,10 +44,42 @@ class AuthController extends Controller
         $userData = $user->toArray();
         unset($userData['password']);
 
+        // If user has no explicit ability rules, attempt to derive them from role permissions
+        $abilityRules = $user->ability_rules;
+
+        // Treat placeholder or default test abilities (e.g. AclDemo) as empty so we can derive from role
+        if (is_array($abilityRules) && count($abilityRules) === 1 && isset($abilityRules[0]['subject']) && $abilityRules[0]['subject'] === 'AclDemo') {
+            \Log::info("AuthController@login: placeholder ability_rules found for user {$user->username}, deriving from role");
+            $abilityRules = [];
+        }
+
+        // If ability rules are empty, attempt to derive from role relation or role name (handles seeded users with string 'role')
+        if (empty($abilityRules)) {
+            $role = $user->role;
+            if (!$role && !empty($user->role)) {
+                // If role relation not set, try to find by role name field (seeded users set 'role' string)
+                $role = \App\Models\Role::where('name', $user->role)->first();
+                if ($role) \Log::info("AuthController@login: resolved role by name for user {$user->username} -> role id {$role->id}");
+            }
+
+            if ($role && $role->permissions) {
+                $abilityRules = [];
+                foreach ($role->permissions as $perm) {
+                    $subject = $perm['name'] ?? null;
+                    if (!$subject) continue;
+                    if (!empty($perm['read'])) $abilityRules[] = ['action' => 'read', 'subject' => $subject];
+                    if (!empty($perm['write'])) $abilityRules[] = ['action' => 'update', 'subject' => $subject];
+                    if (!empty($perm['create'])) $abilityRules[] = ['action' => 'create', 'subject' => $subject];
+                }
+                // If we derived nothing, fallback to manage all
+                if (empty($abilityRules)) $abilityRules = [['action' => 'manage', 'subject' => 'all']];
+            }
+        }
+
         return response()->json([
             'accessToken' => $token,
             'userData' => $userData,
-            'userAbilityRules' => $user->ability_rules ?? [['action' => 'manage', 'subject' => 'all']],
+            'userAbilityRules' => $abilityRules ?? [['action' => 'manage', 'subject' => 'all']],
         ], 201);
     }
 

@@ -1,210 +1,154 @@
 <script setup>
 import avatar1 from '@images/avatars/avatar-1.png'
-import avatar10 from '@images/avatars/avatar-10.png'
 import avatar2 from '@images/avatars/avatar-2.png'
 import avatar3 from '@images/avatars/avatar-3.png'
 import avatar4 from '@images/avatars/avatar-4.png'
-import avatar5 from '@images/avatars/avatar-5.png'
-import avatar6 from '@images/avatars/avatar-6.png'
-import avatar7 from '@images/avatars/avatar-7.png'
-import avatar8 from '@images/avatars/avatar-8.png'
-import avatar9 from '@images/avatars/avatar-9.png'
 import girlUsingMobile from '@images/pages/girl-using-mobile.png'
+import { onMounted, ref } from 'vue'
 
-const roles = ref([
-  {
-    role: 'Administrator',
-    users: [
-      avatar1,
-      avatar2,
-      avatar3,
-      avatar4,
-    ],
-    details: {
-      name: 'Administrator',
-      permissions: [
-        {
-          name: 'User Management',
-          read: true,
-          write: true,
-          create: true,
-        },
-        {
-          name: 'Disputes Management',
-          read: true,
-          write: true,
-          create: true,
-        },
-        {
-          name: 'API Control',
-          read: true,
-          write: true,
-          create: true,
-        },
-      ],
-    },
-  },
-  {
-    role: 'Manager',
-    users: [
-      avatar1,
-      avatar2,
-      avatar3,
-      avatar4,
-      avatar5,
-      avatar6,
-      avatar7,
-    ],
-    details: {
-      name: 'Manager',
-      permissions: [
-        {
-          name: 'Reporting',
-          read: true,
-          write: true,
-          create: false,
-        },
-        {
-          name: 'Payroll',
-          read: true,
-          write: true,
-          create: true,
-        },
-        {
-          name: 'User Management',
-          read: true,
-          write: true,
-          create: true,
-        },
-      ],
-    },
-  },
-  {
-    role: 'Users',
-    users: [
-      avatar1,
-      avatar2,
-      avatar3,
-      avatar4,
-      avatar5,
-    ],
-    details: {
-      name: 'Users',
-      permissions: [
-        {
-          name: 'User Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-        {
-          name: 'Content Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-        {
-          name: 'Disputes Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-        {
-          name: 'Database Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-      ],
-    },
-  },
-  {
-    role: 'Support',
-    users: [
-      avatar1,
-      avatar2,
-      avatar3,
-      avatar4,
-      avatar5,
-      avatar6,
-    ],
-    details: {
-      name: 'Support',
-      permissions: [
-        {
-          name: 'Repository Management',
-          read: true,
-          write: true,
-          create: false,
-        },
-        {
-          name: 'Content Management',
-          read: true,
-          write: true,
-          create: false,
-        },
-        {
-          name: 'Database Management',
-          read: true,
-          write: true,
-          create: false,
-        },
-      ],
-    },
-  },
-  {
-    role: 'Restricted User',
-    users: [
-      avatar1,
-      avatar2,
-      avatar3,
-      avatar4,
-      avatar5,
-      avatar6,
-      avatar7,
-      avatar8,
-      avatar9,
-      avatar10,
-    ],
-    details: {
-      name: 'Restricted User',
-      permissions: [
-        {
-          name: 'User Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-        {
-          name: 'Content Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-        {
-          name: 'Disputes Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-        {
-          name: 'Database Management',
-          read: true,
-          write: false,
-          create: false,
-        },
-      ],
-    },
-  },
-])
-
+const roles = ref([])
 const isRoleDialogVisible = ref(false)
 const roleDetail = ref()
 const isAddRoleDialogVisible = ref(false)
 
+const snackbar = ref({
+  show: false,
+  message: '',
+  color: 'success',
+  timeout: 4000,
+})
+
+// Fetch roles from API
+const fetchRoles = async () => {
+  try {
+    const response = await $api('apps/roles')
+
+    roles.value = response.data.map(role => {
+      const usersArr = Array.isArray(role.users) ? role.users : []
+      const userCount = usersArr.length
+
+      // Default avatars to use when a user has no avatar URL
+      const defaultAvatars = [avatar1, avatar2, avatar3, avatar4]
+
+      // Use avatars from database when available, otherwise fall back to local defaults
+      const avatars = usersArr.slice(0, 4).map((u, idx) => {
+        if (u && u.avatar) return u.avatar
+        
+        return defaultAvatars[idx % defaultAvatars.length]
+      })
+
+      // If role has no users, show a set of default avatars so the card still shows an avatar group
+      const finalAvatars = avatars.length ? avatars : defaultAvatars.slice(0, 4)
+
+      return {
+        role: role.name,
+        userCount: userCount,
+        users: finalAvatars,
+        details: {
+          id: role.id,
+          name: role.name,
+          permissions: role.permissions || getPermissionsForRole(role.name),
+        },
+      }
+    })
+  } catch (error) {
+    console.error('Error fetching roles:', error)
+  }
+}
+
+// Function to get permissions based on role name (reflecting current routing)
+const getPermissionsForRole = roleName => {
+  const permissionMap = {
+    'Admin': [
+      { name: 'MSAO', read: true, write: true, create: true },
+      { name: 'MSAO Planning', read: true, write: true, create: true },
+      { name: 'User Management', read: true, write: true, create: true },
+    ],
+    'Maintenance Support': [
+      { name: 'MSAO', read: true, write: true, create: true },
+      { name: 'MSAO Planning', read: true, write: true, create: false },
+      { name: 'User Management', read: true, write: false, create: false },
+    ],
+    'Production Engineer Support': [
+      { name: 'MSAO', read: true, write: false, create: false },
+      { name: 'MSAO Planning', read: true, write: false, create: false },
+      { name: 'User Management', read: false, write: false, create: false },
+    ],
+  }
+
+  
+  return permissionMap[roleName] || []
+}
+
+// Fetch roles on mount
+onMounted(() => {
+  fetchRoles()
+})
+
 const editPermission = value => {
   isRoleDialogVisible.value = true
   roleDetail.value = value
+}
+
+// Handler called when the dialog emits updated role data (handles create and update)
+const onRolePermissionsUpdate = async updated => {
+  if (!updated) return
+
+  const isUpdate = !!updated.id
+
+  try {
+    const payload = { name: updated.name }
+    
+    // include permissions when present, normalize booleans
+    if (Array.isArray(updated.permissions)) {
+      payload.permissions = updated.permissions.map(p => ({
+        name: p.name,
+        read: !!p.read,
+        write: !!p.write,
+        create: !!p.create,
+      }))
+    }
+
+    console.log('onRolePermissionsUpdate sending payload:', payload)
+
+    let res
+    if (isUpdate) {
+      res = await $api(`/apps/roles/${updated.id}`, {
+        method: 'PUT',
+        body: payload,
+      })
+    } else {
+      res = await $api('/apps/roles', {
+        method: 'POST',
+        body: payload,
+      })
+    }
+
+    console.log('onRolePermissionsUpdate received response:', res)
+
+
+    // Refresh from server to ensure data parity
+    await fetchRoles()
+
+    // Show success snackbar
+    snackbar.value = {
+      show: true,
+      message: isUpdate ? 'Role updated successfully.' : 'Role created successfully.',
+      color: 'success',
+      timeout: 4000,
+    }
+  } catch (err) {
+    console.error('Failed to save role:', err)
+
+    const message = (err && err.data && err.data.message) ? err.data.message : (err.message || 'Failed to save role. Please try again.')
+
+    snackbar.value = {
+      show: true,
+      message,
+      color: 'error',
+      timeout: 6000,
+    }
+  }
 }
 </script>
 
@@ -221,7 +165,7 @@ const editPermission = value => {
       <VCard>
         <VCardText class="d-flex align-center pb-4">
           <div class="text-body-1">
-            Total {{ item.users.length }} users
+            Total {{ item.userCount }} users
           </div>
 
           <VSpacer />
@@ -229,27 +173,20 @@ const editPermission = value => {
           <div class="v-avatar-group">
             <template
               v-for="(user, index) in item.users"
-              :key="user"
+              :key="item.role + '-' + index"
             >
               <VAvatar
-                v-if="item.users.length > 4 && item.users.length !== 4 && index < 3"
-                size="40"
-                :image="user"
-              />
-
-              <VAvatar
-                v-if="item.users.length === 4"
+                v-if="index < (item.userCount > 4 ? 3 : item.users.length)"
                 size="40"
                 :image="user"
               />
             </template>
+
             <VAvatar
-              v-if="item.users.length > 4"
+              v-if="item.userCount > 4"
               :color="$vuetify.theme.current.dark ? '#373B50' : '#EEEDF0'"
             >
-              <span>
-                +{{ item.users.length - 3 }}
-              </span>
+              <span>+{{ item.userCount - 3 }}</span>
             </VAvatar>
           </div>
         </VCardText>
@@ -319,12 +256,40 @@ const editPermission = value => {
           </VCol>
         </VRow>
       </VCard>
-      <AddEditRoleDialog v-model:is-dialog-visible="isAddRoleDialogVisible" />
+      <AddEditRoleDialog 
+        v-model:is-dialog-visible="isAddRoleDialogVisible" 
+        @update:role-permissions="onRolePermissionsUpdate" 
+      />
     </VCol>
   </VRow>
 
   <AddEditRoleDialog
     v-model:is-dialog-visible="isRoleDialogVisible"
     v-model:role-permissions="roleDetail"
+    @update:role-permissions="onRolePermissionsUpdate"
   />
+
+  <!-- Snackbar for notifications -->
+  <VSnackbar
+    v-model="snackbar.show"
+    :color="snackbar.color"
+    location="top end"
+    :timeout="snackbar.timeout || 4000"
+    rounded="sm"
+    width="400"
+    elevation="8"
+    multi-line
+  >
+    {{ snackbar.message }}
+    <template #actions>
+      <VBtn
+        icon
+        variant="text"
+        size="small"
+        @click="snackbar.show = false"
+      >
+        <VIcon icon="tabler-x" />
+      </VBtn>
+    </template>
+  </VSnackbar>
 </template>

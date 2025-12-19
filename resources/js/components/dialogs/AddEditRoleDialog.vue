@@ -7,7 +7,11 @@ const props = defineProps({
     required: false,
     default: () => ({
       name: '',
-      permissions: [],
+      permissions: [
+        { name: 'MSAO', read: false, write: false, create: false },
+        { name: 'MSAO Planning', read: false, write: false, create: false },
+        { name: 'User Management', read: false, write: false, create: false },
+      ],
     }),
   },
   isDialogVisible: {
@@ -22,62 +26,11 @@ const emit = defineEmits([
 ])
 
 
-// 👉 Permission List
+// 👉 Permission List (aligned with database / routing)
 const permissions = ref([
-  {
-    name: 'User Management',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Content Management',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Disputes Management',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Database Management',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Financial Management',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Reporting',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'API Control',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Repository Management',
-    read: false,
-    write: false,
-    create: false,
-  },
-  {
-    name: 'Payroll',
-    read: false,
-    write: false,
-    create: false,
-  },
+  { name: 'MSAO', read: false, write: false, create: false },
+  { name: 'MSAO Planning', read: false, write: false, create: false },
+  { name: 'User Management', read: false, write: false, create: false },
 ])
 
 const isSelectAll = ref(false)
@@ -121,28 +74,41 @@ watch(permissions, () => {
 }, { deep: true })
 
 // if rolePermissions is not empty, then set permissions
-watch(() => props, () => {
-  if (props.rolePermissions && props.rolePermissions.permissions.length) {
-    role.value = props.rolePermissions.name
+// Watch for incoming role data and populate the dialog fields.
+watch(() => props.rolePermissions, newVal => {
+  if (!newVal) return
+
+  // Always set the role name when provided so the input binds to database value
+  if (newVal.name) {
+    role.value = newVal.name
+  }
+
+  // If permissions are provided, merge them into the local permissions list
+  if (Array.isArray(newVal.permissions) && newVal.permissions.length) {
     permissions.value = permissions.value.map(permission => {
-      const rolePermission = props.rolePermissions?.permissions.find(item => item.name === permission.name)
+      const rolePermission = newVal.permissions.find(item => item.name === permission.name)
       if (rolePermission) {
         return {
           ...permission,
           ...rolePermission,
         }
       }
-      
+
       return permission
     })
   }
-})
+}, { immediate: true })
 
 const onSubmit = () => {
   const rolePermissions = {
+    // Preserve id when editing an existing role
+    id: props.rolePermissions?.id,
     name: role.value,
     permissions: permissions.value,
   }
+
+  // Debug: log emitted payload
+  console.log('AddEditRoleDialog submitting rolePermissions:', rolePermissions)
 
   emit('update:rolePermissions', rolePermissions)
   emit('update:isDialogVisible', false)

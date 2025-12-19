@@ -22,6 +22,13 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $verifiedAt = now();
+
+        // Get role IDs
+        $roleIds = [
+            'Admin' => \App\Models\Role::where('name', 'Admin')->first()?->id,
+            'Maintenance Support' => \App\Models\Role::where('name', 'Maintenance Support')->first()?->id,
+            'Production Engineer Support' => \App\Models\Role::where('name', 'Production Engineer Support')->first()?->id,
+        ];
         
         $users = [
             [
@@ -32,7 +39,7 @@ class UserSeeder extends Seeder
                 'status' => 1,
                 'email_verified_at' => $verifiedAt,
                 'company' => 'PT GMF AeroAsia Tbk',
-                'role' => 'Maintenance Support',
+                'role_id' => $roleIds['Maintenance Support'],
                 'ability_rules' => [['action' => 'read', 'subject' => 'AclDemo']],
                 'password' => 'aeroasia',
             ],
@@ -44,7 +51,7 @@ class UserSeeder extends Seeder
                 'status' => 1,
                 'email_verified_at' => $verifiedAt,
                 'company' => 'PT GMF AeroAsia Tbk',
-                'role' => 'Maintenance Support',
+                'role_id' => $roleIds['Maintenance Support'],
                 'ability_rules' => [['action' => 'read', 'subject' => 'AclDemo']],
                 'password' => 'aeroasia',
             ],
@@ -80,7 +87,7 @@ class UserSeeder extends Seeder
                 'status' => 1,
                 'email_verified_at' => $verifiedAt,
                 'company' => 'PT GMF AeroAsia Tbk',
-                'role' => 'Admin',
+                'role_id' => $roleIds['Admin'],
                 'ability_rules' => [['action' => 'manage', 'subject' => 'all']],
                 'password' => 'ChrysanT84--',
             ],

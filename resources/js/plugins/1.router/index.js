@@ -14,8 +14,20 @@ function recursiveLayouts(route) {
   return setupLayouts([route])[0]
 }
 
+// Prefer an explicit meta tag `app-base` from the server if present (useful for subpath deployments)
+let metaBase = '/'
+if (typeof document !== 'undefined') {
+  const m = document.querySelector('meta[name="app-base"]')
+  if (m && m.getAttribute('content')) metaBase = m.getAttribute('content')
+}
+
+const rawBase = import.meta.env.VITE_APP_BASE || metaBase || import.meta.env.BASE_URL || '/'
+
+// Strip a trailing "build" segment and ensure a single trailing slash
+const routerBase = rawBase.replace(/\/build\/?$/, '/').replace(/\/+$/, '/')
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(routerBase),
   scrollBehavior(to) {
     if (to.hash)
       return { el: to.hash, behavior: 'smooth', top: 60 }

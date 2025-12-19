@@ -57,6 +57,8 @@ Route::delete('/apps/ms/orders/{id}', [EcommerceController::class, 'deleteOrder'
 // Users/Roles/Units
 Route::apiResource('/apps/users', UsersController::class);
 Route::get('/apps/roles', [RolesController::class, 'index']);
+Route::post('/apps/roles', [RolesController::class, 'store']);
+Route::put('/apps/roles/{id}', [RolesController::class, 'update']);
 Route::get('/apps/units', [UnitsController::class, 'index']);
 
 // Calendar

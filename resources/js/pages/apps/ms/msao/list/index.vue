@@ -6,6 +6,9 @@ import { useTheme } from 'vuetify'
 const vuetifyTheme = useTheme()
 
 const pdfDrawer = ref(false)
+
+definePage({ meta: { action: 'read', subject: 'MSAO' } })
+
 const pdfUrl = ref('')
 const pdfTitle = ref('')
 

@@ -75,6 +75,9 @@ const totalUsers = computed(() => usersData.value.total)
 
 // 👉 Fetch roles and units from API
 const { data: rolesData, execute: fetchRoles } = await useApi('/apps/roles')
+
+definePage({ meta: { action: 'read', subject: 'User Management' } })
+
 const { data: unitsData, execute: fetchUnits } = await useApi('/apps/units')
 
 const roles = computed(() => {
